@@ -2,6 +2,7 @@
 #define STRUCT_H
 
 #define NAME_LEN 30
+#define TYPE_COUNT 18
 
 typedef struct Position {
     int x;
@@ -16,7 +17,7 @@ typedef struct TypeEffect {
 
 typedef struct Type {
     char name[NAME_LEN]; 
-    TypeEffect effects[19];
+    TypeEffect effects[TYPE_COUNT + 1];
 } Type;
 
 typedef enum MoveCategory {
