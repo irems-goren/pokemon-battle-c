@@ -40,3 +40,92 @@ void initializeTypes(Type Types[TYPE_COUNT]) {
 
     fclose(file);
 }
+
+Move *initializeMoves(Type Types[TYPE_COUNT], int *moveCount) {
+    FILE *file = fopen("moves.txt", "r");
+
+    if(file == NULL) {
+        fprintf(stderr, "Error: Could not open moves.txt\n");
+        exit(EXIT_FAILURE);
+    }
+
+    char line[100];
+    int count = 0;
+
+    while (fgets(line, sizeof(line), file) != NULL) {
+        count++;
+    }
+    
+    *moveCount = count;
+
+    Move *Moves = malloc(*moveCount * sizeof(Move));
+
+    if (Moves == NULL) {
+        fprintf(stderr, "Error: Memory allocation failed\n");
+        fclose(file);
+        exit(EXIT_FAILURE);
+    }
+
+    rewind(file);
+
+    for (int i = 0; i < *moveCount; i++) {
+        if (fgets(line, sizeof(line), file) == NULL) {
+            fprintf(stderr, "Error: Could not read move data\n");
+            free(Moves);
+            fclose(file);
+            exit(EXIT_FAILURE);
+        }
+
+        char moveName[NAME_LEN];
+        char typeName[NAME_LEN];
+        char categoryName[NAME_LEN];
+        double power;
+
+        if (sscanf(line, "%29s %29s %29s %lf",
+                moveName, typeName, categoryName, &power) != 4) {
+            fprintf(stderr, "Error: Invalid move data\n");
+            free(Moves);
+            fclose(file);
+            exit(EXIT_FAILURE);
+        }
+
+        strcpy(Moves[i].name, moveName);
+        Moves[i].power = power;
+
+        int typeFound = 0;
+
+        for (int j = 0; j < TYPE_COUNT; j++) {
+            if (strcmp(Types[j].name, typeName) == 0) {
+                Moves[i].type = Types[j];
+                typeFound = 1;
+                break;
+            }
+        }
+
+        if (typeFound == 0) {
+            fprintf(stderr, "Error: Unknown move type\n");
+            free(Moves);
+            fclose(file);
+            exit(EXIT_FAILURE);
+        }
+
+        if (strcmp(categoryName, "Physical") == 0) {
+            Moves[i].category = PHYSICAL;
+            Moves[i].range = 2;
+        }
+        else if (strcmp(categoryName, "Special") == 0) {
+            Moves[i].category = SPECIAL;
+            Moves[i].range = 4;
+        }
+        else {
+            fprintf(stderr, "Error: Unknown move category\n");
+            free(Moves);
+            fclose(file);
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    fclose(file);
+
+    return Moves;
+}

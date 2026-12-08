@@ -6,5 +6,6 @@
 int calculateDistance(Position p1, Position p2);
 
 void initializeTypes(Type Types[TYPE_COUNT]);
+Move *initializeMoves(Type Types[TYPE_COUNT], int *moveCount);
 
 #endif
