@@ -274,3 +274,54 @@ Pokemon *initializePokemons(Type Types[TYPE_COUNT], Move *Moves, int moveCount, 
 
     return Pokemons;
 }
+
+void initializePlayer(Player *player, const char *name, Pokemon *Pokemons, int pokemonCount, int x, int y) {
+    
+    if (Pokemons == NULL || pokemonCount < 6) {
+        fprintf(stderr, "Error: Invalid Pokemon data\n");
+        exit(EXIT_FAILURE);
+    }
+
+    strcpy(player->name, name); // oyuncu ismini ve konumunu ayarla
+
+    player->position.x = x;
+    player->position.y = y;
+
+    int selectedPokemons[6];
+
+    for (int k = 0; k < 6; k++) {
+        int pokemonIndex;
+        int alreadySelected;
+
+        do {
+            pokemonIndex = rand() % pokemonCount;
+            alreadySelected = 0;
+
+            // seçilen Pokemon daha önce kullanılmış mı?
+            for (int j = 0; j < k; j++) {
+                if (selectedPokemons[j] == pokemonIndex) {
+                    alreadySelected = 1;
+                    break;
+                }
+            }
+
+        } while (alreadySelected == 1);
+
+        selectedPokemons[k] = pokemonIndex;
+        player->Pokemons[k] = Pokemons[pokemonIndex];
+    }
+
+    player->currentIndex = 1;
+}
+
+void initialize(Type Types[TYPE_COUNT], Move **Moves, int *moveCount,
+                Pokemon **Pokemons, int *pokemonCount,
+                Player *Player1, Player *Player2) {
+
+    initializeTypes(Types);
+    *Moves = initializeMoves(Types, moveCount);
+    *Pokemons = initializePokemons(Types, *Moves, *moveCount, pokemonCount);
+
+    initializePlayer(Player1, "Player 1", *Pokemons, *pokemonCount, 0, 4);
+    initializePlayer(Player2, "Player 2", *Pokemons, *pokemonCount, 9, 4);
+}
