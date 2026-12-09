@@ -129,3 +129,148 @@ Move *initializeMoves(Type Types[TYPE_COUNT], int *moveCount) {
 
     return Moves;
 }
+
+Pokemon *initializePokemons(Type Types[TYPE_COUNT], Move *Moves, int moveCount, int *pokemonCount) {
+    FILE *file = fopen("pokemon.txt", "r");
+
+    if (file == NULL) {
+        fprintf(stderr, "Error: Could not open pokemon.txt\n");
+        exit(EXIT_FAILURE);
+    }
+
+    if (Moves == NULL || moveCount < 4) {
+        fprintf(stderr, "Error: Invalid move data\n");
+        fclose(file);
+        exit(EXIT_FAILURE);
+    }
+
+    char line[200];
+    int count = 0;
+
+    // dosyadaki Pokemon sayısını buluyoruz
+    while (fgets(line, sizeof(line), file) != NULL) {
+        count++;
+    }
+
+    *pokemonCount = count;
+
+    // her Pokemon için bellekte yer ayırıyoruz
+    Pokemon *Pokemons = malloc(*pokemonCount * sizeof(Pokemon));
+
+    if (Pokemons == NULL) {
+        fprintf(stderr, "Error: Memory allocation failed\n");
+        fclose(file);
+        exit(EXIT_FAILURE);
+    }
+
+    rewind(file); // dosyayı başa alma
+
+    Type noneType; // None türünü hazırla
+    strcpy(noneType.name, "None");
+
+    for (int i = 0; i < TYPE_COUNT + 1; i++) {
+        strcpy(noneType.effects[i].atkName, "None");
+
+        if (i < TYPE_COUNT) {
+            strcpy(noneType.effects[i].defName, Types[i].name);
+        }
+        else {
+            strcpy(noneType.effects[i].defName, "None");
+        }
+
+        noneType.effects[i].multiplier = 1.0;
+    }
+
+    for (int i = 0; i < *pokemonCount; i++) {
+
+        if (fgets(line, sizeof(line), file) == NULL) {
+            fprintf(stderr, "Error: Could not read Pokemon data\n");
+            free(Pokemons);
+            fclose(file);
+            exit(EXIT_FAILURE);
+        }
+
+        char pokemonName[NAME_LEN];
+        char type1Name[NAME_LEN];
+        char type2Name[NAME_LEN];
+
+        int hp, attack, defense, spAtk, spDef, speed;
+
+        if (sscanf(line, "%29s %29s %29s %d %d %d %d %d %d",
+                pokemonName, type1Name, type2Name,
+                &hp, &attack, &defense, &spAtk, &spDef, &speed) != 9) {
+            fprintf(stderr, "Error: Invalid Pokemon data\n");
+            free(Pokemons);
+            fclose(file);
+            exit(EXIT_FAILURE);
+        }
+
+        strcpy(Pokemons[i].name, pokemonName);
+
+        // Pokemon'un türlerini Types dizisinde arıyoruz
+        int type1Found = 0;
+        int type2Found = 0;
+
+        for (int j = 0; j < TYPE_COUNT; j++) {
+            if (strcmp(Types[j].name, type1Name) == 0) {
+                Pokemons[i].types[0] = Types[j];
+                type1Found = 1;
+            }
+
+            if (strcmp(Types[j].name, type2Name) == 0) {
+                Pokemons[i].types[1] = Types[j];
+                type2Found = 1;
+            }
+        }
+
+        // ikinci türü olmayan Pokemon'lara None atıyoruz
+        if (strcmp(type2Name, "-") == 0) {
+            Pokemons[i].types[1] = noneType;
+            type2Found = 1;
+        }
+
+        if (type1Found == 0 || type2Found == 0) {
+            fprintf(stderr, "Error: Unknown Pokemon type\n");
+            free(Pokemons);
+            fclose(file);
+            exit(EXIT_FAILURE);
+        }
+
+        Pokemons[i].maxHP = hp;
+        Pokemons[i].currentHP = hp;
+        Pokemons[i].attack = attack;
+        Pokemons[i].defense = defense;
+        Pokemons[i].spAtk = spAtk;
+        Pokemons[i].spDef = spDef;
+        Pokemons[i].speed = speed;
+
+        // her Pokemon'a 4 farklı hareket atamamız gerek
+        int selectedMoves[4];
+
+        for (int k = 0; k < 4; k++) {
+            int moveIndex;
+            int alreadySelected;
+
+            do {
+                moveIndex = rand() % moveCount;
+                alreadySelected = 0;
+
+                // seçilen hareket daha önce kullanılmış mı?
+                for (int j = 0; j < k; j++) {
+                    if (selectedMoves[j] == moveIndex) {
+                        alreadySelected = 1;
+                        break;
+                    }
+                }
+
+            } while (alreadySelected == 1);
+
+            selectedMoves[k] = moveIndex;
+            Pokemons[i].moves[k] = Moves[moveIndex];
+        }
+    }
+
+    fclose(file);
+
+    return Pokemons;
+}
