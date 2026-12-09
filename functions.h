@@ -16,4 +16,6 @@ void initialize(Type Types[TYPE_COUNT], Move **Moves, int *moveCount,
 // initialize() içinde aynı işlemleri iki oyuncu için tekrar yazmamak için
 void initializePlayer(Player *player, const char *name, Pokemon *Pokemons, int pokemonCount, int x, int y);
 
+void printBoard(Player *Player1, Player *Player2);
+
 #endif
