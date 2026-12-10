@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <string.h>
 #include "functions.h"
@@ -58,7 +57,7 @@ int getPositionInput(Position *position) {
 }
 
 int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) {
-    
+
     printBoard(Player1, Player2);
 
     Player *players[2] = {Player1, Player2};
@@ -71,7 +70,7 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
 
     Position target[2];
 
-    char actionSummary[2][80];
+    char actionSummary[2][100];
 
     // oyuncuların o an kullandığı Pokemon indekslerini al
     for (int i = 0; i < 2; i++) {
@@ -108,7 +107,7 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
         } while (actions[i] < 1 || actions[i] > 3);
     }
 
-    // saldırı yapacak oyuncuların kullanacağı hamleyi seç
+    // her oyuncu seçtiği işlemin ayrıntılarını kendi sırasında girer
     for (int i = 0; i < 2; i++) {
 
         if (actions[i] == 1) {
@@ -147,12 +146,8 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
             // kullanıcı seçimini dizi indeksine çevir
             moveChoice[i]--;
         }
-    }
 
-    // yeni Pokemon seçme
-    for (int i = 0; i < 2; i++) {
-
-        if (actions[i] == 2) {
+        else if (actions[i] == 2) {
 
             printf("\n%s's available Pokemons:\n", players[i]->name);
 
@@ -190,12 +185,8 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
 
             } while (switchChoice[i] < 1 || switchChoice[i] > 6);
         }
-    }
 
-    // hedef koordinatları seç
-    for (int i = 0; i < 2; i++) {
-
-        if (actions[i] == 3) {
+        else if (actions[i] == 3) {
 
             do {
                 printf("\n%s, enter target x and y: ", players[i]->name);
@@ -235,14 +226,19 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
         }
     }
 
+    // yeni Pokemon seçme
     for (int i = 0; i < 2; i++) {
 
         if (actions[i] == 2) {
             players[i]->currentIndex = switchChoice[i];
 
             printf("\n%s switched to %s.\n",
+                   players[i]->name,
+                   players[i]->Pokemons[players[i]->currentIndex - 1].name);
+
+            sprintf(actionSummary[i], "%s switched to %s",
                     players[i]->name,
-                        players[i]->Pokemons[players[i]->currentIndex - 1].name);
+                    players[i]->Pokemons[players[i]->currentIndex - 1].name);
         }
     }
 
@@ -258,11 +254,15 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
         second = 0;
     }
 
+    int moved[2] = {0, 0};
+
     // önce hızlı Pokemon hareket etsin
     if (actions[first] == 3) {
         players[first]->position = target[first];
+        moved[first] = 1;
 
-        printf("\n%s moved to (%d, %d).\n", players[first]->name, target[first].x, target[first].y);
+        printf("\n%s moved to (%d, %d).\n",
+               players[first]->name, target[first].x, target[first].y);
     }
 
     // yavaş Pokemon'un hedef hücresi doluysa no hareket
@@ -276,11 +276,30 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
         }
         else {
             players[second]->position = target[second];
+            moved[second] = 1;
 
             printf("\n%s moved to (%d, %d).\n",
                    players[second]->name,
                    target[second].x,
                    target[second].y);
+        }
+    }
+
+    // hareket sonuçlarını RoundLog için kaydet
+    for (int i = 0; i < 2; i++) {
+
+        if (actions[i] == 3) {
+
+            Pokemon *activePokemon = &players[i]->Pokemons[players[i]->currentIndex - 1];
+
+            if (moved[i] == 1) {
+                sprintf(actionSummary[i], "%s moved to (%d,%d)",
+                        activePokemon->name, target[i].x, target[i].y);
+            }
+            else {
+                sprintf(actionSummary[i], "%s could not move",
+                        activePokemon->name);
+            }
         }
     }
 
@@ -298,38 +317,56 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
 
     // önce hızlı Pokemon saldırsın
     if (actions[first] == 1) {
-        applyDamage(players[first],
-                    players[1 - first],
-                    moveChoice[first]);
+
+        Pokemon *attacker = &players[first]->Pokemons[players[first]->currentIndex - 1];
+        Move *selectedMove = &attacker->moves[moveChoice[first]];
+
+        int damage = applyDamage(players[first],
+                                 players[1 - first],
+                                 moveChoice[first]);
+
+        if (damage == -1) {
+            sprintf(actionSummary[first], "%s used %s (out of range)",
+                    attacker->name, selectedMove->name);
+        }
+        else {
+            sprintf(actionSummary[first], "%s used %s (%d damage)",
+                    attacker->name, selectedMove->name, damage);
+        }
     }
 
     // Pokemon bayılıp yerine yenisi seçildiyse bu tur oynamaz sıra diğer oyuncuya geçer
     if (actions[second] == 1
         && players[second]->currentIndex == originalIndex[second]
-            && players[second]->Pokemons[originalIndex[second] - 1].currentHP > 0) {
+        && players[second]->Pokemons[originalIndex[second] - 1].currentHP > 0) {
 
-        applyDamage(players[second],
-                    players[1 - second],
-                    moveChoice[second]);
-    }
+        Pokemon *attacker = &players[second]->Pokemons[players[second]->currentIndex - 1];
+        Move *selectedMove = &attacker->moves[moveChoice[second]];
 
-    // roundLog içine kısa özet yazdır
-    for (int i = 0; i < 2; i++) {
+        int damage = applyDamage(players[second],
+                                 players[1 - second],
+                                 moveChoice[second]);
 
-        if (actions[i] == 1) {
-            sprintf(actionSummary[i], "Attack");
-        }
-        else if (actions[i] == 2) {
-            sprintf(actionSummary[i], "Change Pokemon");
+        if (damage == -1) {
+            sprintf(actionSummary[second], "%s used %s (out of range)",
+                    attacker->name, selectedMove->name);
         }
         else {
-            sprintf(actionSummary[i], "Move");
+            sprintf(actionSummary[second], "%s used %s (%d damage)",
+                    attacker->name, selectedMove->name, damage);
         }
     }
+    else if (actions[second] == 1) {
 
+        sprintf(actionSummary[second], "%s fainted before attacking",
+                players[second]->Pokemons[originalIndex[second] - 1].name);
+    }
+
+    // roundLog içine tur özeti yazdır
     log->roundNumber = roundNumber;
 
-    sprintf(log->summary, "Player 1: %s. Player 2: %s.", actionSummary[0], actionSummary[1]);
+    sprintf(log->summary, "%s - %s",
+            actionSummary[0], actionSummary[1]);
 
     return 1;
 }
