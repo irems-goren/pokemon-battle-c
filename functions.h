@@ -18,6 +18,6 @@ void initializePlayer(Player *player, const char *name, Pokemon *Pokemons, int p
 
 void printBoard(Player *Player1, Player *Player2);
 
-void applyDamage(Player *attacker, Player *defender, int moveIndex);
+int applyDamage(Player *attacker, Player *defender, int moveIndex);
 
 #endif

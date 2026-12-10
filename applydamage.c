@@ -2,7 +2,7 @@
 #include <string.h>
 #include "functions.h"
 
-void applyDamage(Player *attacker, Player *defender, int moveIndex) {
+int applyDamage(Player *attacker, Player *defender, int moveIndex) {
     
     Pokemon *attackingPokemon = &attacker->Pokemons[attacker->currentIndex - 1];
     Pokemon *defendingPokemon = &defender->Pokemons[defender->currentIndex - 1];
@@ -14,7 +14,7 @@ void applyDamage(Player *attacker, Player *defender, int moveIndex) {
     if (distance > selectedMove->range) {
         printf("%s is out of range! (distance %d, range %d)\n",
                 selectedMove->name, distance, selectedMove->range);
-        return;
+        return -1;
     }
 
     // hasar hesabında kullanılacak saldırı ve savunma değerleri
@@ -84,4 +84,6 @@ void applyDamage(Player *attacker, Player *defender, int moveIndex) {
             printf("%s has no Pokemon left!\n", defender->name);
         }
     }
+    
+    return actualDamage;
 }
