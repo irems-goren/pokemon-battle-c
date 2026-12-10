@@ -57,7 +57,7 @@ int getPositionInput(Position *position) {
     return 1;
 }
 
-void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) {
+int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) {
     
     printBoard(Player1, Player2);
 
@@ -92,7 +92,7 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber)
             int inputResult = getIntInput(&actions[i]);
 
             if (inputResult == -1) {
-                return;
+                return 0;
             }
 
             if (inputResult == 0) {
@@ -129,7 +129,7 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber)
                 int inputResult = getIntInput(&moveChoice[i]);
 
                 if (inputResult == -1) {
-                    return;
+                    return 0;
                 }
 
                 if (inputResult == 0) {
@@ -171,7 +171,7 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber)
                 int inputResult = getIntInput(&switchChoice[i]);
 
                 if (inputResult == -1) {
-                    return;
+                    return 0;
                 }
 
                 if (inputResult == 0) {
@@ -203,7 +203,7 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber)
                 int inputResult = getPositionInput(&target[i]);
 
                 if (inputResult == -1) {
-                    return;
+                    return 0;
                 }
 
                 if (inputResult == 0) {
@@ -330,4 +330,6 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber)
     log->roundNumber = roundNumber;
 
     sprintf(log->summary, "Player 1: %s. Player 2: %s.", actionSummary[0], actionSummary[1]);
+
+    return 1;
 }
