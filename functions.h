@@ -20,4 +20,6 @@ void printBoard(Player *Player1, Player *Player2);
 
 int applyDamage(Player *attacker, Player *defender, int moveIndex);
 
+void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber);
+
 #endif
