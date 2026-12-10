@@ -22,4 +22,6 @@ int applyDamage(Player *attacker, Player *defender, int moveIndex);
 
 int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber);
 
+void game(Player *Player1, Player *Player2);
+
 #endif
