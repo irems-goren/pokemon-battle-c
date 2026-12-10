@@ -24,4 +24,7 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber);
 
 void game(Player *Player1, Player *Player2);
 
+// dinamik olarak ayrılan Moves ve Pokemons dizilerini serbest bırakır
+void freeMemory(Move *Moves, Pokemon *Pokemons);
+
 #endif

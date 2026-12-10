@@ -58,6 +58,12 @@ Move *initializeMoves(Type Types[TYPE_COUNT], int *moveCount) {
     
     *moveCount = count;
 
+    if (*moveCount < 4) {
+        fprintf(stderr, "Error: Not enough move data\n");
+        fclose(file);
+        exit(EXIT_FAILURE);
+    }
+
     Move *Moves = malloc(*moveCount * sizeof(Move));
 
     if (Moves == NULL) {
@@ -135,12 +141,14 @@ Pokemon *initializePokemons(Type Types[TYPE_COUNT], Move *Moves, int moveCount, 
 
     if (file == NULL) {
         fprintf(stderr, "Error: Could not open pokemon.txt\n");
+        free(Moves); // ayrılmış Moves belleğini temizle
         exit(EXIT_FAILURE);
     }
 
     if (Moves == NULL || moveCount < 4) {
         fprintf(stderr, "Error: Invalid move data\n");
         fclose(file);
+        free(Moves);
         exit(EXIT_FAILURE);
     }
 
@@ -154,12 +162,21 @@ Pokemon *initializePokemons(Type Types[TYPE_COUNT], Move *Moves, int moveCount, 
 
     *pokemonCount = count;
 
+    // her oyuncuya 6 benzersiz Pokemon atanabilmesi için en az 6 Pokemon olmalı
+    if (*pokemonCount < 6) {
+        fprintf(stderr, "Error: Not enough Pokemon data\n");
+        fclose(file);
+        free(Moves);
+        exit(EXIT_FAILURE);
+    }
+
     // her Pokemon için bellekte yer ayırıyoruz
     Pokemon *Pokemons = malloc(*pokemonCount * sizeof(Pokemon));
 
     if (Pokemons == NULL) {
         fprintf(stderr, "Error: Memory allocation failed\n");
         fclose(file);
+        free(Moves);
         exit(EXIT_FAILURE);
     }
 
@@ -186,6 +203,7 @@ Pokemon *initializePokemons(Type Types[TYPE_COUNT], Move *Moves, int moveCount, 
         if (fgets(line, sizeof(line), file) == NULL) {
             fprintf(stderr, "Error: Could not read Pokemon data\n");
             free(Pokemons);
+            free(Moves);
             fclose(file);
             exit(EXIT_FAILURE);
         }
@@ -201,6 +219,7 @@ Pokemon *initializePokemons(Type Types[TYPE_COUNT], Move *Moves, int moveCount, 
                 &hp, &attack, &defense, &spAtk, &spDef, &speed) != 9) {
             fprintf(stderr, "Error: Invalid Pokemon data\n");
             free(Pokemons);
+            free(Moves);
             fclose(file);
             exit(EXIT_FAILURE);
         }
@@ -232,6 +251,7 @@ Pokemon *initializePokemons(Type Types[TYPE_COUNT], Move *Moves, int moveCount, 
         if (type1Found == 0 || type2Found == 0) {
             fprintf(stderr, "Error: Unknown Pokemon type\n");
             free(Pokemons);
+            free(Moves);
             fclose(file);
             exit(EXIT_FAILURE);
         }
@@ -324,4 +344,10 @@ void initialize(Type Types[TYPE_COUNT], Move **Moves, int *moveCount,
 
     initializePlayer(Player1, "Player 1", *Pokemons, *pokemonCount, 0, 4);
     initializePlayer(Player2, "Player 2", *Pokemons, *pokemonCount, 9, 4);
+}
+
+// oyun sonunda dinamik dizilerin belleğini temizler
+void freeMemory(Move *Moves, Pokemon *Pokemons) {
+    free(Moves);
+    free(Pokemons);
 }
