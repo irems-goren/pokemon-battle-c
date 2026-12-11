@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 void initializeTypes(Type Types[TYPE_COUNT]) {
     FILE *file = fopen("types.txt", "r");
@@ -337,6 +338,8 @@ void initializePlayer(Player *player, const char *name, Pokemon *Pokemons, int p
 void initialize(Type Types[TYPE_COUNT], Move **Moves, int *moveCount,
                 Pokemon **Pokemons, int *pokemonCount,
                 Player *Player1, Player *Player2) {
+
+    srand(time(NULL)); // her seferinde ayni Pokemonlar gelmesin diye
 
     initializeTypes(Types);
     *Moves = initializeMoves(Types, moveCount);

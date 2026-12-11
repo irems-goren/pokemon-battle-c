@@ -14,7 +14,7 @@ int getIntInput(int *value) {
     int length = strlen(input);
 
     // giriş satırı tamamen okunmadıysa kalan kısmı temizle
-    if (input[length - 1] != '\n') {
+    if (length == 0 || input[length - 1] != '\n') {
         int ch;
 
         while ((ch = getchar()) != '\n' && ch != EOF);
@@ -40,7 +40,7 @@ int getPositionInput(Position *position) {
 
     int length = strlen(input);
 
-    if (input[length - 1] != '\n') {
+    if (length == 0 || input[length - 1] != '\n') {
         int ch;
 
         while ((ch = getchar()) != '\n' && ch != EOF);
@@ -95,13 +95,31 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
             }
 
             if (inputResult == 0) {
-                printf("Invalid input. Please enter a number.\n");
+                printf("Invalid input. Please enter a number.\n\n");
                 actions[i] = 0;
                 continue;
             }
 
             if (actions[i] < 1 || actions[i] > 3) {
-                printf("Invalid choice. Please try again.\n");
+                printf("Invalid choice. Please try again.\n\n");
+            }
+            // geriye seçebileceği başka Pokemon kaldı mı?
+            else if (actions[i] == 2) {
+                int hasOtherPokemon = 0;
+
+                for (int j = 0; j < 6; j++) {
+                    if (j != players[i]->currentIndex - 1
+                            && players[i]->Pokemons[j].currentHP > 0) {
+                        hasOtherPokemon = 1;
+                        break;
+                    }
+                }
+
+                if (hasOtherPokemon == 0) {
+                    printf("You have no other Pokemon available to switch to.\n");
+                    printf("Please choose another action.\n\n");
+                    actions[i] = 0;
+                }
             }
 
         } while (actions[i] < 1 || actions[i] > 3);
@@ -132,13 +150,13 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
                 }
 
                 if (inputResult == 0) {
-                    printf("Invalid input. Please enter a number.\n");
+                    printf("Invalid input. Please enter a number.\n\n");
                     moveChoice[i] = 0;
                     continue;
                 }
 
                 if (moveChoice[i] < 1 || moveChoice[i] > 4) {
-                    printf("Invalid choice. Please try again.\n");
+                    printf("Invalid choice. Please try again.\n\n");
                 }
 
             } while (moveChoice[i] < 1 || moveChoice[i] > 4);
@@ -170,16 +188,21 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
                 }
 
                 if (inputResult == 0) {
-                    printf("Invalid input. Please enter a number.\n");
+                    printf("Invalid input. Please enter a number.\n\n");
                     switchChoice[i] = 0;
                     continue;
                 }
 
                 if (switchChoice[i] < 1 || switchChoice[i] > 6) {
-                    printf("Invalid choice. Please try again.\n");
+                    printf("Invalid choice. Please try again.\n\n");
                 }
                 else if (players[i]->Pokemons[switchChoice[i] - 1].currentHP <= 0) {
-                    printf("This Pokemon cannot be selected.\n");
+                    printf("Invalid choice. This Pokemon has fainted.\n\n");
+                    switchChoice[i] = 0;
+                }
+                // seçili Pokemon'u tekrar seçemezsin
+                else if (switchChoice[i] == players[i]->currentIndex) {
+                    printf("Invalid choice. This Pokemon is already active.\n\n");
                     switchChoice[i] = 0;
                 }
 
@@ -214,8 +237,12 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
                     continue;
                 }
 
-                if (calculateDistance(players[i]->position, target[i]) < 1
-                        || calculateDistance(players[i]->position, target[i]) > 3) {
+                if (calculateDistance(players[i]->position, target[i]) == 0) {
+                    printf("You are already at this position.\n");
+                    continue;
+                }
+
+                if (calculateDistance(players[i]->position, target[i]) > 3) {
                     printf("You can move only 1 to 3 cells away.\n");
                     continue;
                 }
@@ -255,13 +282,15 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
     }
 
     int moved[2] = {0, 0};
+    
+    printf("\n");
 
     // önce hızlı Pokemon hareket etsin
     if (actions[first] == 3) {
         players[first]->position = target[first];
         moved[first] = 1;
 
-        printf("\n%s moved to (%d, %d).\n",
+        printf("%s moved to (%d, %d).\n",
                players[first]->name, target[first].x, target[first].y);
     }
 
@@ -271,14 +300,14 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
         if (target[second].x == players[first]->position.x
                 && target[second].y == players[first]->position.y) {
 
-            printf("\n%s could not move because the target cell is occupied.\n",
+            printf("%s could not move because the target cell is occupied.\n",
                    players[second]->name);
         }
         else {
             players[second]->position = target[second];
             moved[second] = 1;
 
-            printf("\n%s moved to (%d, %d).\n",
+            printf("%s moved to (%d, %d).\n",
                    players[second]->name,
                    target[second].x,
                    target[second].y);
@@ -367,6 +396,8 @@ int playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber) 
 
     sprintf(log->summary, "%s - %s",
             actionSummary[0], actionSummary[1]);
+
+    printf("\n");
 
     return 1;
 }
